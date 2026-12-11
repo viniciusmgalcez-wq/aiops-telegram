@@ -70,6 +70,11 @@ async def diagnose(
 
     async with httpx.AsyncClient(timeout=60.0, transport=transport) as client:
         response = await client.post(url, headers=headers, json=body)
+        if response.status_code == 401:
+            raise DiagnosisParseError(
+                "OpenRouter 401 Unauthorized — confira OPENROUTER_API_KEY "
+                "(chave real em https://openrouter.ai/keys; placeholders tipo sk-or-v1-... não funcionam)"
+            )
         response.raise_for_status()
         payload = response.json()
 

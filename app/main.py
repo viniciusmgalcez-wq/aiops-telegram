@@ -15,6 +15,17 @@ from app.telegram import TelegramError, format_telegram_message, send_telegram
 app = FastAPI(title="aiops-telegram", version="0.1.0")
 
 
+@app.get("/")
+async def root() -> dict[str, object]:
+    return {
+        "service": "aiops-telegram",
+        "docs": "/docs",
+        "health": "/health",
+        "webhook": "POST /webhooks/alert",
+        "latest": "/diagnostics/latest",
+    }
+
+
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
