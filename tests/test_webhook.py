@@ -31,7 +31,10 @@ def _payload() -> dict:
 
 def test_health():
     client = TestClient(app)
-    assert client.get("/health").json() == {"status": "ok"}
+    body = client.get("/health").json()
+    assert body["status"] == "ok"
+    assert "config" in body
+    assert "model" in body["config"]
 
 
 def test_webhook_returns_diagnosis(monkeypatch: pytest.MonkeyPatch):
@@ -65,6 +68,8 @@ def test_webhook_returns_diagnosis(monkeypatch: pytest.MonkeyPatch):
     assert response.status_code == 200
     body = response.json()
     assert body["ok"] is True
+    assert body["telegram_sent"] is True
+    assert body["collector_error"] is False
     assert body["diagnosis"]["causa"] == "pool de DB esgotado"
 
     latest = client.get("/diagnostics/latest")

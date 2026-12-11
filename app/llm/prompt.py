@@ -7,12 +7,19 @@ from app.models import AlertPayload
 MAX_LOG_CHARS = 12_000
 
 SYSTEM_PROMPT = """\
-Você é um engenheiro de SRE. Analise o alerta e os logs e responda APENAS com JSON válido:
+Você é um engenheiro de SRE sênior. Analise o alerta e os logs e responda APENAS com JSON válido:
 {"causa":"...","impacto":"...","comandos":["...","..."]}
+
 Regras:
-- Escreva causa e impacto em português.
-- comandos: 2 a 5 comandos shell seguros e concretos para investigar/mitigar (não destrutivos demais).
-- Não invente serviços que não aparecem no alerta/logs.
+- causa e impacto em português, objetivos, 1–2 frases cada (sem enrolação).
+- comandos: exatamente 3 sugestões shell, na ordem investigar → confirmar → mitigar leve.
+- Comandos devem ser seguros (leitura/diagnóstico primeiro). Evite rm, drop, force push, kill -9.
+- NÃO invente caminhos de arquivo, containers ou hosts que não apareçam no alerta/log_source/logs.
+- Adapte os comandos ao log_source.type:
+  - docker: use o nome do container informado (ex.: docker logs <container> --tail 100).
+  - file: use o path informado (ex.: tail -n 100 <path>; grep -n ERROR <path>).
+  - http: use curl no url informado.
+- Se os logs começarem com [collector_error], diga isso na causa e sugira como destravar a coleta.
 - Sem markdown, sem texto fora do JSON.
 """
 
@@ -25,6 +32,22 @@ def truncate_logs(logs: str, limit: int = MAX_LOG_CHARS) -> str:
 
 def build_prompt(alert: AlertPayload, logs: str) -> list[dict[str, str]]:
     logs = truncate_logs(logs)
+    source = alert.log_source
+    if source.type == "docker":
+        source_hint = (
+            f"Coletor docker — container={source.container}. "
+            "Prefira docker logs/inspect/stats nesse container."
+        )
+    elif source.type == "file":
+        source_hint = (
+            f"Coletor file — path={source.path}. "
+            "Prefira tail/grep/less nesse path; não invente paths em /app/logs."
+        )
+    else:
+        source_hint = (
+            f"Coletor http — url={source.url}. Prefira curl -sS nesse url."
+        )
+
     user = (
         f"source={alert.source}\n"
         f"service={alert.service}\n"
@@ -32,6 +55,7 @@ def build_prompt(alert: AlertPayload, logs: str) -> list[dict[str, str]]:
         f"host={alert.host or 'n/a'}\n"
         f"message={alert.message}\n"
         f"log_source={alert.log_source.model_dump_json()}\n"
+        f"hint={source_hint}\n"
         f"--- logs ---\n{logs}\n"
     )
     return [

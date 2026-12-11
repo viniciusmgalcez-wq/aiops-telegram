@@ -12,7 +12,11 @@ from app.models import AlertPayload, Diagnosis
 from app.state import get_last_diagnosis, set_last_diagnosis
 from app.telegram import TelegramError, format_telegram_message, send_telegram
 
-app = FastAPI(title="aiops-telegram", version="0.1.0")
+app = FastAPI(
+    title="aiops-telegram",
+    version="0.1.0",
+    description="Webhook de alerta → logs → diagnóstico LLM → Telegram.",
+)
 
 
 @app.get("/")
@@ -27,8 +31,17 @@ async def root() -> dict[str, object]:
 
 
 @app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok"}
+async def health() -> dict[str, object]:
+    settings = get_settings()
+    return {
+        "status": "ok",
+        "config": {
+            "openrouter_key": bool(settings.openrouter_api_key),
+            "telegram_token": bool(settings.telegram_bot_token),
+            "telegram_chat_id": bool(settings.telegram_chat_id),
+            "model": settings.openrouter_model,
+        },
+    }
 
 
 @app.get("/diagnostics/latest")
@@ -47,6 +60,7 @@ async def diagnostics_latest() -> dict:
 async def webhooks_alert(payload: AlertPayload) -> JSONResponse:
     settings: Settings = get_settings()
     logs = await collect_logs(payload, tail=settings.log_tail_lines)
+    collector_error = logs.startswith("[collector_error]")
 
     try:
         diagnosis: Diagnosis = await diagnose(payload, logs, settings)
@@ -65,6 +79,8 @@ async def webhooks_alert(payload: AlertPayload) -> JSONResponse:
             status_code=502,
             content={
                 "ok": False,
+                "telegram_sent": False,
+                "collector_error": collector_error,
                 "error": f"telegram failed: {exc}",
                 "diagnosis": diagnosis.model_dump(),
             },
@@ -72,5 +88,10 @@ async def webhooks_alert(payload: AlertPayload) -> JSONResponse:
 
     return JSONResponse(
         status_code=200,
-        content={"ok": True, "diagnosis": diagnosis.model_dump()},
+        content={
+            "ok": True,
+            "telegram_sent": True,
+            "collector_error": collector_error,
+            "diagnosis": diagnosis.model_dump(),
+        },
     )
