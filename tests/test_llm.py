@@ -66,3 +66,27 @@ def test_diagnose_invalid_json_raises():
     settings = Settings(OPENROUTER_API_KEY="test-key")
     with pytest.raises(DiagnosisParseError):
         asyncio.run(diagnose(_alert(), "logs", settings, transport=transport))
+
+
+def test_diagnose_parses_fenced_json():
+    content = (
+        "Aqui está o diagnóstico:\n```json\n"
+        + json.dumps(
+            {
+                "causa": "timeout postgres",
+                "impacto": "502",
+                "comandos": ["ss -tlnp | grep 5432"],
+            }
+        )
+        + "\n```\n"
+    )
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": content}}]}
+        )
+
+    transport = httpx.MockTransport(handler)
+    settings = Settings(OPENROUTER_API_KEY="test-key")
+    result = asyncio.run(diagnose(_alert(), "logs", settings, transport=transport))
+    assert result.causa == "timeout postgres"

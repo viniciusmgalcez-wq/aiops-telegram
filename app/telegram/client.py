@@ -24,7 +24,7 @@ async def send_telegram(
     body = {
         "chat_id": settings.telegram_chat_id,
         "text": text,
-        "parse_mode": "Markdown",
+        # Plain text: LLM/alert fields may contain _, *, `, [ that break Markdown.
         "disable_web_page_preview": True,
     }
     async with httpx.AsyncClient(timeout=30.0, transport=transport) as client:

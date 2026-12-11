@@ -17,28 +17,32 @@ class DiagnosisParseError(ValueError):
     """Raised when the LLM response cannot be parsed into Diagnosis."""
 
 
-_JSON_OBJECT_RE = re.compile(r"\{.*\}", re.DOTALL)
+_FENCE_RE = re.compile(r"```(?:json)?\s*(\{.*?\})\s*```", re.DOTALL | re.IGNORECASE)
 
 
 def _extract_json(content: str) -> dict[str, Any]:
     content = content.strip()
-    try:
-        data = json.loads(content)
+    candidates: list[str] = [content]
+    fence = _FENCE_RE.search(content)
+    if fence:
+        candidates.insert(0, fence.group(1))
+    # Non-greedy object scan as last resort
+    brace = re.search(r"\{.*\}", content, re.DOTALL)
+    if brace:
+        candidates.append(brace.group(0))
+
+    last_error: Exception | None = None
+    for candidate in candidates:
+        try:
+            data = json.loads(candidate)
+        except json.JSONDecodeError as exc:
+            last_error = exc
+            continue
         if isinstance(data, dict):
             return data
-    except json.JSONDecodeError:
-        pass
-    match = _JSON_OBJECT_RE.search(content)
-    if not match:
-        raise DiagnosisParseError("LLM response did not contain a JSON object")
-    try:
-        data = json.loads(match.group(0))
-    except json.JSONDecodeError as exc:
-        raise DiagnosisParseError(f"invalid JSON in LLM response: {exc}") from exc
-    if not isinstance(data, dict):
-        raise DiagnosisParseError("LLM JSON was not an object")
-    return data
-
+    raise DiagnosisParseError(
+        f"LLM response did not contain a JSON object: {last_error}"
+    )
 
 async def diagnose(
     alert: AlertPayload,
