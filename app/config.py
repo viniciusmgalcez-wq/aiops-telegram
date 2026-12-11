@@ -1,8 +1,9 @@
 """Application settings loaded from environment variables."""
 
+import os
 from functools import lru_cache
 
-from pydantic import Field
+from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,9 +23,21 @@ class Settings(BaseSettings):
         default="nvidia/nemotron-nano-9b-v2:free",
         alias="OPENROUTER_MODEL",
     )
+    openrouter_model_fast: str = Field(default="", alias="OPENROUTER_MODEL_FAST")
     telegram_bot_token: str = Field(default="", alias="TELEGRAM_BOT_TOKEN")
     telegram_chat_id: str = Field(default="", alias="TELEGRAM_CHAT_ID")
     log_tail_lines: int = Field(default=200, alias="LOG_TAIL_LINES", ge=1, le=5000)
+
+    @model_validator(mode="after")
+    def _fallback_model_from_fast(self) -> "Settings":
+        # Shared env often only defines OPENROUTER_MODEL_FAST.
+        if (
+            self.openrouter_model_fast
+            and self.openrouter_model == "nvidia/nemotron-nano-9b-v2:free"
+            and not os.environ.get("OPENROUTER_MODEL")
+        ):
+            self.openrouter_model = self.openrouter_model_fast
+        return self
 
 
 @lru_cache

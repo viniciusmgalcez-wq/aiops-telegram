@@ -1,0 +1,22 @@
+{
+  "name": "aiops-ops",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Thin ops agent for the aiops-telegram FastAPI pipeline",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "validate": "npx --yes @grok/agent-sdk@0.7.9 validate --dir .",
+    "dev": "npx --yes @grok/agent-sdk@0.7.9 serve --dir . --mode single --dev",
+    "eval:list": "npx --yes @grok/agent-sdk@0.7.9 eval --dir . --list"
+  },
+  "dependencies": {
+    "@grok/agent-sdk": "0.7.9",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.0"
+  }
+}
