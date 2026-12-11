@@ -10,6 +10,7 @@ COPY --from=ghcr.io/astral-sh/uv:0.13.14 /uv /usr/local/bin/uv
 
 COPY pyproject.toml uv.lock README.md ./
 COPY app ./app
+COPY fixtures ./fixtures
 
 RUN uv sync --frozen --no-dev
 
