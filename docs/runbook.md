@@ -18,9 +18,17 @@ Se o shared tiver só `OPENROUTER_MODEL_FAST`, copie o valor para `OPENROUTER_MO
 
 ## Subir local
 
+Se `uv` não for encontrado no terminal, use o binário completo ou o venv do projeto:
+
 ```bash
+export PATH="$HOME/.local/bin:$PATH"   # uv costuma estar aqui
+# ou: hash -r
+
 uv sync
 uv run uvicorn app.main:app --host 0.0.0.0 --port 8080
+
+# fallback sem uv no PATH (venv já criado):
+./.venv/bin/uvicorn app.main:app --host 0.0.0.0 --port 8080
 ```
 
 Ou:

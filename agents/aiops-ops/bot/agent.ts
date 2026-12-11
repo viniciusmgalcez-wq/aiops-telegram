@@ -13,8 +13,9 @@ export default defineAgent({
   },
   // Only custom tools — no shell/edit against the host by default.
   tools: [],
+  // Local loopback (127.0.0.1 / localhost) is not a valid hosting.egressDomains
+  // entry; tools call AIOPS_API_BASE_URL at runtime without an egress allowlist.
   hosting: {
-    egressDomains: ["127.0.0.1", "localhost"],
     secretNames: ["AIOPS_API_BASE_URL"],
   },
 });

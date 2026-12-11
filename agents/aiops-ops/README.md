@@ -19,5 +19,7 @@ cd agents/aiops-ops
 npm install
 npx @grok/agent-sdk@0.7.9 validate --dir .
 # com a API no ar:
-npx @grok/agent-sdk@0.7.9 serve --dir . --mode single --dev
+AIOPS_API_BASE_URL=http://127.0.0.1:8080 npx @grok/agent-sdk@0.7.9 serve --dir . --mode single --dev
 ```
+
+`hosting.egressDomains` não lista loopback (o schema do SDK exige hostname estilo `api.example.com`). Em local as tools usam `AIOPS_API_BASE_URL` direto.
