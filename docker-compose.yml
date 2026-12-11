@@ -1,0 +1,11 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    env_file:
+      - .env
+    # Descomente para coletar logs docker do host (read-only). Risco de privilégio.
+    # volumes:
+    #   - /var/run/docker.sock:/var/run/docker.sock:ro
+    restart: unless-stopped
