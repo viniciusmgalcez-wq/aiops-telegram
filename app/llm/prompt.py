@@ -14,11 +14,12 @@ Regras:
 - causa e impacto em português, objetivos, 1–2 frases cada (sem enrolação).
 - comandos: exatamente 3 sugestões shell, na ordem investigar → confirmar → mitigar leve.
 - Comandos devem ser seguros (leitura/diagnóstico primeiro). Evite rm, drop, force push, kill -9.
-- NÃO invente caminhos de arquivo, containers ou hosts que não apareçam no alerta/log_source/logs.
+- NÃO invente caminhos de arquivo, containers, units systemd ou hosts que não apareçam no alerta/log_source/logs.
 - Adapte os comandos ao log_source.type:
-  - docker: use o nome do container informado (ex.: docker logs <container> --tail 100).
-  - file: use o path informado (ex.: tail -n 100 <path>; grep -n ERROR <path>).
-  - http: use curl no url informado.
+  - docker: investigar com docker logs/inspect; mitigar leve só com docker restart <container> (o nome do log_source).
+  - file: investigar/confirmar com tail/grep no path informado; mitigar leve SEM systemctl/service/docker inventados — use checagens no host real (ex.: ss/curl no health se a porta aparecer nos logs, ou journalctl só se o unit for explícito nos logs).
+  - http: use curl -sS no url informado; mitigação leve = repetir o GET e inspecionar status/body.
+- Proibido sugerir systemctl/service restart a menos que o nome da unit apareça explicitamente nos logs.
 - Se os logs começarem com [collector_error], diga isso na causa e sugira como destravar a coleta.
 - Sem markdown, sem texto fora do JSON.
 """
@@ -41,7 +42,8 @@ def build_prompt(alert: AlertPayload, logs: str) -> list[dict[str, str]]:
     elif source.type == "file":
         source_hint = (
             f"Coletor file — path={source.path}. "
-            "Prefira tail/grep/less nesse path; não invente paths em /app/logs."
+            "Prefira tail/grep/less nesse path; não invente paths em /app/logs; "
+            "não sugira systemctl/docker restart — mitigue com checagem de saúde/rede."
         )
     else:
         source_hint = (
