@@ -18,9 +18,10 @@ def test_prompt_includes_file_hint():
     assert "path=fixtures/sample-app.log" in user
     assert "não invente paths" in user
     assert "ERROR timeout" in user
-    assert "systemctl" in system
+    assert "Proibido em qualquer caso" in system
+    assert "pkill" in system
     assert "Proibido sugerir systemctl" in system
-    assert "não sugira systemctl/docker restart" in user
+    assert "não sugira systemctl/docker/pkill/kill" in user
 
 
 def test_prompt_docker_allows_restart_hint():
