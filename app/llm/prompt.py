@@ -13,12 +13,13 @@ Você é um engenheiro de SRE sênior. Analise o alerta e os logs e responda APE
 Regras:
 - causa e impacto em português, objetivos, 1–2 frases cada (sem enrolação).
 - comandos: exatamente 3 sugestões shell, na ordem investigar → confirmar → mitigar leve.
-- Comandos devem ser seguros (leitura/diagnóstico primeiro). Evite rm, drop, force push, kill -9.
-- NÃO invente caminhos de arquivo, containers, units systemd ou hosts que não apareçam no alerta/log_source/logs.
+- Comandos devem ser seguros (leitura/diagnóstico primeiro).
+- Proibido em qualquer caso: rm -rf, drop, force push, kill, killall, pkill, xkill, reboot, shutdown.
+- NÃO invente caminhos de arquivo, containers, units systemd, binários ou hosts que não apareçam no alerta/log_source/logs.
 - Adapte os comandos ao log_source.type:
-  - docker: investigar com docker logs/inspect; mitigar leve só com docker restart <container> (o nome do log_source).
-  - file: investigar/confirmar com tail/grep no path informado; mitigar leve SEM systemctl/service/docker inventados — use checagens no host real (ex.: ss/curl no health se a porta aparecer nos logs, ou journalctl só se o unit for explícito nos logs).
-  - http: use curl -sS no url informado; mitigação leve = repetir o GET e inspecionar status/body.
+  - docker: investigar com docker logs/inspect; mitigar leve só com docker restart <container> (nome do log_source).
+  - file: investigar/confirmar com tail/grep no path; 3º comando = mitigação NÃO destrutiva (ex.: curl no /health se fizer sentido, ss -tlnp, free -h, df -h). Sem systemctl/service/docker/pkill e sem relançar binários inventados.
+  - http: use curl -sS no url; mitigação leve = repetir o GET e inspecionar status/body.
 - Proibido sugerir systemctl/service restart a menos que o nome da unit apareça explicitamente nos logs.
 - Se os logs começarem com [collector_error], diga isso na causa e sugira como destravar a coleta.
 - Sem markdown, sem texto fora do JSON.
@@ -43,7 +44,8 @@ def build_prompt(alert: AlertPayload, logs: str) -> list[dict[str, str]]:
         source_hint = (
             f"Coletor file — path={source.path}. "
             "Prefira tail/grep/less nesse path; não invente paths em /app/logs; "
-            "não sugira systemctl/docker restart — mitigue com checagem de saúde/rede."
+            "não sugira systemctl/docker/pkill/kill nem relançar binários — "
+            "3º comando só com checagem de saúde/rede/recursos (curl/ss/free/df)."
         )
     else:
         source_hint = (
