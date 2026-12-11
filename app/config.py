@@ -20,7 +20,8 @@ class Settings(BaseSettings):
         alias="OPENROUTER_BASE_URL",
     )
     openrouter_model: str = Field(
-        default="nvidia/nemotron-nano-9b-v2:free",
+        # nano-9b-v2:free was delisted on OpenRouter (404); use a current free Nemotron.
+        default="nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
         alias="OPENROUTER_MODEL",
     )
     openrouter_model_fast: str = Field(default="", alias="OPENROUTER_MODEL_FAST")
@@ -31,9 +32,13 @@ class Settings(BaseSettings):
     @model_validator(mode="after")
     def _fallback_model_from_fast(self) -> "Settings":
         # Shared env often only defines OPENROUTER_MODEL_FAST.
+        default_models = {
+            "nvidia/nemotron-nano-9b-v2:free",  # legacy delisted
+            "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        }
         if (
             self.openrouter_model_fast
-            and self.openrouter_model == "nvidia/nemotron-nano-9b-v2:free"
+            and self.openrouter_model in default_models
             and not os.environ.get("OPENROUTER_MODEL")
         ):
             self.openrouter_model = self.openrouter_model_fast

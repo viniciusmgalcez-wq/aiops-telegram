@@ -75,6 +75,13 @@ async def diagnose(
                 "OpenRouter 401 Unauthorized — confira OPENROUTER_API_KEY "
                 "(chave real em https://openrouter.ai/keys; placeholders tipo sk-or-v1-... não funcionam)"
             )
+        if response.status_code == 404:
+            raise DiagnosisParseError(
+                f"OpenRouter 404 — modelo indisponível ou URL errada "
+                f"(model={settings.openrouter_model!r}, url={url}). "
+                "Troque OPENROUTER_MODEL por um id ativo em https://openrouter.ai/models "
+                "(ex.: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free ou openrouter/free)."
+            )
         response.raise_for_status()
         payload = response.json()
 

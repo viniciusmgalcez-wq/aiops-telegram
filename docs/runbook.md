@@ -16,6 +16,10 @@ cd /home/vinicius/Documentos/Projetos/aiops-telegram
 
 Se o shared tiver só `OPENROUTER_MODEL_FAST`, copie o valor para `OPENROUTER_MODEL`.
 
+Modelo free default atual: `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`  
+(`nvidia/nemotron-nano-9b-v2:free` foi delistado no OpenRouter e responde 404.)  
+Alternativa estável: `openrouter/free`.
+
 ## Subir local
 
 Se `uv` não for encontrado no terminal, use o binário completo ou o venv do projeto:
