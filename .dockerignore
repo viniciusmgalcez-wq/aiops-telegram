@@ -1,0 +1,15 @@
+.venv
+.git
+.pytest_cache
+.mypy_cache
+.ruff_cache
+__pycache__
+.env
+.env.*
+!.env.example
+agents
+docs
+.cursor
+progress.md
+*.md
+!README.md

@@ -1,0 +1,6 @@
+2026-12-11T21:00:01Z INFO starting api-pagamentos
+2026-12-11T21:00:02Z INFO listening on :8080
+2026-12-11T21:01:10Z WARN db pool waiters=12
+2026-12-11T21:01:12Z ERROR sqlalchemy.exc.TimeoutError: QueuePool limit of size 5 overflow 10 reached
+2026-12-11T21:01:13Z ERROR healthcheck failed status=502
+2026-12-11T21:01:14Z ERROR request_id=abc failed upstream=postgres timeout

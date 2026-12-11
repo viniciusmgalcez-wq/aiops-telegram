@@ -20,3 +20,7 @@ htmlcov/
 .vscode/
 *.swp
 .DS_Store
+node_modules/
+agents/**/node_modules/
+agents/**/dist/
+agents/**/.agent-sdk/
